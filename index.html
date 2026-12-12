@@ -43,6 +43,7 @@
             text-align: center;
         }
 
+        /* تصميم اللوجو */
         .logo-container {
             display: flex;
             justify-content: center;
@@ -82,6 +83,7 @@
             font-weight: 600;
         }
 
+        /* حقول الإدخال */
         .form-group {
             margin-bottom: 22px;
             text-align: right;
@@ -112,12 +114,13 @@
             text-align: center;
             cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
             background-repeat: no-repeat;
             background-position: left 15px center;
             background-size: 16px;
         }
 
+        /* حاوية الباسورد والعين السحرية */
         .password-wrapper {
             position: relative;
             display: flex;
@@ -154,6 +157,7 @@
             color: var(--primary-blue);
         }
 
+        /* زر تسجيل الدخول */
         .submit-btn {
             width: 100%;
             height: 52px;
@@ -180,6 +184,7 @@
             font-weight: 600;
         }
 
+        /* شاشة النظام الداخلية (تظهر بعد الدخول) */
         #dashboard-screen {
             display: none;
             width: 100%;
@@ -194,6 +199,7 @@
 </head>
 <body>
 
+    <!-- شاشة تسجيل الدخول -->
     <div class="login-card" id="login-screen">
         <div class="logo-container">
             <span class="logo-text">FANTASY STORE</span>
@@ -228,6 +234,7 @@
         </form>
     </div>
 
+    <!-- الشاشة اللي بتفتح بعد تسجيل الدخول بنجاح -->
     <div id="dashboard-screen">
         <h2 style="color: #1e4b82; margin-bottom: 10px;">أهلاً بك يا <span id="welcome-user"></span> 👋</h2>
         <p style="color: #64748b; margin-bottom: 25px;">تم تسجيل الدخول بنجاح إلى نظام إدارة صيانة FANTASY STORE</p>
@@ -235,6 +242,7 @@
     </div>
 
     <script>
+        // 1. برمجة العين السحرية لإظهار وإخفاء الباسورد
         const passwordInput = document.getElementById('password-input');
         const toggleEye = document.getElementById('toggle-eye');
         const eyeIcon = document.getElementById('eye-icon');
@@ -250,10 +258,12 @@
             }
         });
 
+        // 2. بيانات العمال وكلمات المرور الخاصة بيهم
         const users = {
             "عمر": "0000"
         };
 
+        // 3. التحقق من تسجيل الدخول
         const loginForm = document.getElementById('login-form');
         const errorMsg = document.getElementById('error-message');
 
@@ -273,12 +283,8 @@
             }
         });
 
+        // 4. تسجيل الخروج
         function logout() {
             document.getElementById('dashboard-screen').style.display = 'none';
             document.getElementById('login-screen').style.display = 'block';
             passwordInput.value = '';
-        }
-    </script>
-
-</body>
-</html>
