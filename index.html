@@ -11,9 +11,10 @@
             --primary-blue: #1e4b82;
             --primary-hover: #163863;
             --input-bg: #f1f3f5;
-            --border-color: #cbd5e1;
+            --border-color: #e2e8f0;
             --text-dark: #1e293b;
             --text-muted: #64748b;
+            --success-green: #22c55e;
         }
 
         * {
@@ -25,6 +26,11 @@
 
         body {
             background-color: var(--bg-page);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        #login-wrapper {
             display: flex;
             justify-content: center;
             align-items: center;
@@ -39,11 +45,10 @@
             padding: 40px 30px;
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border-color);
             text-align: center;
         }
 
-        /* تصميم اللوجو */
         .logo-container {
             display: flex;
             justify-content: center;
@@ -83,7 +88,6 @@
             font-weight: 600;
         }
 
-        /* حقول الإدخال */
         .form-group {
             margin-bottom: 22px;
             text-align: right;
@@ -120,7 +124,6 @@
             background-size: 16px;
         }
 
-        /* حاوية الباسورد والعين السحرية */
         .password-wrapper {
             position: relative;
             display: flex;
@@ -157,7 +160,6 @@
             color: var(--primary-blue);
         }
 
-        /* زر تسجيل الدخول */
         .submit-btn {
             width: 100%;
             height: 52px;
@@ -184,107 +186,193 @@
             font-weight: 600;
         }
 
-        /* شاشة النظام الداخلية (تظهر بعد الدخول) */
-        #dashboard-screen {
+        #dashboard-wrapper {
             display: none;
-            width: 100%;
-            max-width: 800px;
-            background: white;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-            text-align: center;
+            min-height: 100vh;
+            flex-direction: column;
         }
-    </style>
-</head>
-<body>
 
-    <!-- شاشة تسجيل الدخول -->
-    <div class="login-card" id="login-screen">
-        <div class="logo-container">
-            <span class="logo-text">FANTASY STORE</span>
-            <div class="logo-badge">F</div>
-        </div>
-        <div class="subtitle">FANTASY SERVICE CENTER</div>
+        .top-navbar {
+            background-color: #ffffff;
+            padding: 12px 4%;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
 
-        <form id="login-form">
-            <div class="form-group">
-                <label class="form-label">اسم المستخدم</label>
-                <select class="form-select" id="username-select" required>
-                    <option value="" disabled selected>-- اختر المستخدم --</option>
-                    <option value="عمر">عمر</option>
-                </select>
-            </div>
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
 
-            <div class="form-group">
-                <label class="form-label">كلمة المرور</label>
-                <div class="password-wrapper">
-                    <input type="password" class="form-input" id="password-input" placeholder="ادخل كلمة المرور" required>
-                    <button type="button" class="toggle-password" id="toggle-eye" title="إظهار / إخفاء كلمة المرور">
-                        <svg id="eye-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                    </button>
-                </div>
-            </div>
+        .nav-badge {
+            background-color: var(--primary-blue);
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
 
-            <button type="submit" class="submit-btn">تسجيل الدخول</button>
-            <div class="error-msg" id="error-message">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
-        </form>
-    </div>
+        .nav-title-group {
+            display: flex;
+            flex-direction: column;
+        }
 
-    <!-- الشاشة اللي بتفتح بعد تسجيل الدخول بنجاح -->
-    <div id="dashboard-screen">
-        <h2 style="color: #1e4b82; margin-bottom: 10px;">أهلاً بك يا <span id="welcome-user"></span> 👋</h2>
-        <p style="color: #64748b; margin-bottom: 25px;">تم تسجيل الدخول بنجاح إلى نظام إدارة صيانة FANTASY STORE</p>
-        <button onclick="logout()" style="padding: 10px 25px; background: #dc2626; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">تسجيل خروج</button>
-    </div>
+        .nav-title {
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--primary-blue);
+            letter-spacing: 0.5px;
+        }
 
-    <script>
-        // 1. برمجة العين السحرية لإظهار وإخفاء الباسورد
-        const passwordInput = document.getElementById('password-input');
-        const toggleEye = document.getElementById('toggle-eye');
-        const eyeIcon = document.getElementById('eye-icon');
+        .nav-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
 
-        toggleEye.addEventListener('click', function () {
-            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-            passwordInput.setAttribute('type', type);
-            
-            if (type === 'text') {
-                eyeIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
-            } else {
-                eyeIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-            }
-        });
+        .nav-user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
 
-        // 2. بيانات العمال وكلمات المرور الخاصة بيهم
-        const users = {
-            "عمر": "0000"
-        };
+        .status-pill {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
 
-        // 3. التحقق من تسجيل الدخول
-        const loginForm = document.getElementById('login-form');
-        const errorMsg = document.getElementById('error-message');
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success-green);
+            border-radius: 50%;
+        }
 
-        loginForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            
-            const selectedUser = document.getElementById('username-select').value;
-            const enteredPass = passwordInput.value;
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
 
-            if (users[selectedUser] && users[selectedUser] === enteredPass) {
-                errorMsg.style.display = 'none';
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('dashboard-screen').style.display = 'block';
-                document.getElementById('welcome-user').textContent = selectedUser;
-            } else {
-                errorMsg.style.display = 'block';
-            }
-        });
+        .user-avatar {
+            background-color: var(--primary-blue);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+        }
 
-        // 4. تسجيل الخروج
-        function logout() {
-            document.getElementById('dashboard-screen').style.display = 'none';
-            document.getElementById('login-screen').style.display = 'block';
-            passwordInput.value = '';
+        .logout-btn {
+            background: none;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #fef2f2;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            text-align: right;
+        }
+
+        .page-header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .dept-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 32px 28px;
+            text-align: right;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 180px;
+        }
+
+        .dept-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(30, 75, 130, 0.08);
+        }
+
+        .dept-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .dept-card h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .dept-icon {
+            background-color: #eff6ff;
+            color: var(--primary-blue);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
