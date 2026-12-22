@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FANTASY STORE - نظام إدارة الصيانة</title>
+<style>
+:root {
+    --primary: #0f172a;
+    --primary-light: #1e293b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --whatsapp: #16a34a;
+    --whatsapp-hover: #15803d;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* 1. شاشة تسجيل الدخول */
+#login-wrapper {
+    display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+}
+.login-card {
+    background: var(--card); width: 100%; max-width: 410px; padding: 40px 30px;
+    border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center;
+}
+.logo-box {
+    display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px; direction: ltr;
+}
+.logo-icon {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; width: 46px; height: 46px;
+    border-radius: 12px; display: flex; justify-content: center; align-items: center;
+    font-size: 24px; font-weight: 900; box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+}
+.logo-name { font-size: 24px; font-weight: 900; color: var(--primary); letter-spacing: 1px; }
+.subtitle { font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 30px; font-weight: 700; }
+
+.form-group { margin-bottom: 18px; text-align: right; }
+.form-label { display: block; font-size: 14px; color: #334155; margin-bottom: 6px; font-weight: 700; }
+.form-select, .form-input {
+    width: 100%; height: 46px; border-radius: 10px; font-size: 15px; outline: none;
+    border: 1.5px solid var(--border); padding: 0 14px; background: #f8fafc; color: var(--text); transition: 0.2s;
+}
+.form-select:focus, .form-input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.login-card .form-select, .login-card .form-input { height: 50px; text-align: center; font-size: 16px; font-weight: 600; }
+.password-wrapper { position: relative; display: flex; align-items: center; }
+.toggle-password { position: absolute; left: 14px; background: none; border: none; cursor: pointer; font-size: 18px; }
+.submit-btn {
+    width: 100%; height: 52px; background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 800;
+    cursor: pointer; margin-top: 10px; transition: 0.2s;
+}
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.3); }
+.error-msg { color: #dc2626; font-size: 14px; margin-top: 12px; display: none; font-weight: 700; }
+
+/* 2. الهيدر العلوي */
+#app-wrapper { display: none; min-height: 100vh; flex-direction: column; }
+.top-navbar {
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%); color: white;
+    padding: 14px 4%; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.nav-brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.nav-badge {
+    background: #3b82f6; color: white; width: 40px; height: 40px; border-radius: 10px;
+    display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 20px;
+}
+.nav-title { font-weight: 900; font-size: 20px; letter-spacing: 1px; color: #ffffff; display: block; }
+.nav-breadcrumb { font-size: 12px; color: #cbd5e1; font-weight: 600; }
+.nav-user-area { display: flex; align-items: center; gap: 12px; }
+.user-pill {
+    background: rgba(255,255,255,0.12); padding: 6px 14px; border-radius: 20px;
+    font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+}
+.logout-btn {
+    background: #ef4444; color: white; border: none; padding: 7px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+
+/* 3. شاشة اختيار القسم */
+.main-container { max-width: 1050px; width: 100%; margin: 40px auto; padding: 0 20px; }
+.page-header { margin-bottom: 30px; text-align: right; }
+.page-header h1 { font-size: 28px; font-weight: 900; color: var(--primary); margin-bottom: 6px; }
+.page-header p { color: var(--muted); font-size: 15px; }
+.departments-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.dept-card {
+    background: #fff; border: 2px solid transparent; border-radius: 16px; padding: 32px 28px;
+    cursor: pointer; transition: 0.25s; box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+}
+.dept-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 12px 25px rgba(37,99,235,0.12); }
+.dept-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.dept-card h2 { font-size: 22px; font-weight: 800; color: var(--primary); }
+.dept-icon { background: #eff6ff; color: var(--accent); width: 50px; height: 50px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 24px; }
+.dept-card p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+/* 4. مساحة العمل */
+#controllers-workspace { display: none; padding: 25px 3%; max-width: 1400px; width: 100%; margin: 0 auto; gap: 24px; align-items: flex-start; }
+.sidebar { width: 240px; background: #fff; border-radius: 14px; padding: 15px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+.sidebar-btn { width: 100%; padding: 13px 16px; border: none; background: transparent; border-radius: 10px; text-align: right; font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; }
+.sidebar-btn:hover { background: #f1f5f9; color: var(--primary); }
+.sidebar-btn.active { background: var(--accent); color: #fff; }
+.workspace-content { flex: 1; min-width: 0; }
+
+.card-box { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 20px; }
+.section-title { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px; text-align: center; }
+.section-sub { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 24px; }
+
+.type-toggle { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; }
+.type-btn { width: 140px; height: 42px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; color: var(--muted); font-weight: 800; cursor: pointer; }
+.type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 20px; }
+.full-width { grid-column: span 2; }
+.readonly-input { background: #e2e8f0; font-weight: 800; text-align: center; color: var(--primary); }
+
+/* الأزرار */
+.btn { padding: 11px 22px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-whatsapp { background: var(--whatsapp); color: #fff; }
+.btn-whatsapp:hover { background: var(--whatsapp-hover); }
+.btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--border); }
+.btn-outline:hover { background: #f8fafc; border-color: var(--primary); }
+.btn-danger { background: #ef4444; color: #fff; padding: 6px 12px; font-size: 13px; }
+.btn-edit { background: #f59e0b; color: #fff; padding: 6px 12px; font-size: 13px; }
+
+/* قسم إضافة الدراعات */
+.add-controller-box {
+    background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 14px; padding: 20px; margin-top: 25px;
+}
+.add-controller-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1.5fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 15px;
+}
+.items-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; border-radius: 10px; overflow: hidden; }
+.items-table th, .items-table td { border: 1px solid #e2e8f0; padding: 12px; text-align: center; font-size: 14px; }
+.items-table th { background: #0f172a; color: #fff; font-weight: 700; }
+
+.total-bar {
+    display: flex; justify-content: space-between; align-items: center; background: #eff6ff;
+    padding: 15px 20px; border-radius: 12px; margin-top: 15px; border: 1px solid #bfdbfe;
+}
+.total-amount { font-size: 20px; font-weight: 900; color: var(--accent); }
+
+.actions-footer {
+    display: flex; justify-content: center; gap: 14px; margin-top: 25px; flex-wrap: wrap;
+    padding-top: 20px; border-top: 1px solid #e2e8f0;
+}
+
+/* نافذة معاينة الفاتورة */
+.modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15,23,42,0.75); z-index: 1000; justify-content: center; align-items: center; padding: 20px;
+}
+.receipt-modal {
+    background: #fff; width: 100%; max-width: 450px; border-radius: 16px; padding: 28px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.3); max-height: 90vh; overflow-y: auto;
+}
+.receipt-header { text-align: center; border-bottom: 2px dashed #cbd5e1; padding-bottom: 15px; margin-bottom: 15px; }
+.receipt-header h2 { font-size: 22px; font-weight: 900; color: var(--primary); }
+.receipt-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+.receipt-items { border-top: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1; padding: 12px 0; margin: 12px 0; }
+.receipt-item { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+.receipt-footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 15px; }
+
+/* قطع الغيار */
+.parts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.part-form-row { display: grid; grid-template-columns: 1.5fr 0.8fr 1fr 0.9fr auto; gap: 8px; margin-bottom: 15px; align-items: end; }
+
+@media (max-width: 900px) {
+    #controllers-workspace { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+    .add-controller-grid, .part-form-row, .parts-grid, .form-grid { grid-template-columns: 1fr; }
+    .full-width { grid-column: span 1; }
+}
+@media print {
+    body * { visibility: hidden; }
+    #receipt-printable, #receipt-printable * { visibility: visible; }
+    #receipt-printable { position: fixed; left: 0; top: 0; width: 100%; box-shadow: none; }
+    .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- 1. شاشة تسجيل الدخول -->
+<div id="login-wrapper">
+    <div class="login-card">
+        <div class="logo-box">
+            <span class="logo-name">FANTASY STORE</span>
+            <div class="logo-icon">F</div>
+        </div>
+        <div class="subtitle">FANTASY SERVICE CENTER</div>
+        <div class="form-group">
+            <label class="form-label">اسم المستخدم</label>
+            <select class="form-select" id="username-select">
+                <option value="عمر" selected>عمر</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">كلمة المرور</label>
+            <div class="password-wrapper">
+                <input type="password" class="form-input" id="password-input" placeholder="ادخل كلمة المرور (0000)" onkeydown="if(event.key==='Enter') doLogin()">
+                <button type="button" class="toggle-password" onclick="togglePass()">👁️</button>
+            </div>
+        </div>
+        <button type="button" class="submit-btn" onclick="doLogin()">تسجيل الدخول</button>
+        <div class="error-msg" id="error-message">اسم المستخدم أو كلمة المرور غير صحيحة!</div>
+    </div>
+</div>
+
+<!-- 2. التطبيق الرئيسي -->
+<div id="app-wrapper">
+    <header class="top-navbar">
+        <div class="nav-brand" onclick="goHome()">
+            <div class="nav-badge">F</div>
+            <div>
+                <span class="nav-title">FANTASY STORE</span>
+                <div class="nav-breadcrumb" id="breadcrumb">الرئيسية</div>
+            </div>
+        </div>
+        <div class="nav-user-area">
+            <div class="user-pill">👤 <span id="nav-username">عمر</span></div>
+            <button class="logout-btn" onclick="logout()">تسجيل خروج</button>
+        </div>
+    </header>
+
+    <!-- شاشة اختيار القسم -->
+    <main class="main-container" id="departments-screen">
+        <div class="page-header">
+            <h1>مرحباً بك في FANTASY STORE</h1>
+            <p>اختر قسم الصيانة للبدء في تسجيل الفواتير وإدارة قطع الغيار</p>
+        </div>
+        <div class="departments-grid">
+            <div class="dept-card" onclick="openControllers()">
+                <div class="dept-card-header"><h2>صيانة دراعات</h2><div class="dept-icon">🎮</div></div>
+                <p>تسجيل فواتير صيانة PS4 و PS5، إضافة كود الدراع وقطع الغيار، طباعة الفاتورة، وإرسال إشعار للعميل عبر واتساب.</p>
+            </div>
+            <div class="dept-card" onclick="alert('قسم صيانة الأجهزة قيد التجهيز!')">
+                <div class="dept-card-header"><h2>صيانة أجهزة</h2><div class="dept-icon">🖥️</div></div>
+                <p>استلام وصيانة أجهزة البلايستيشن، متابعة الأعطال، وحسابات العملاء.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- مساحة عمل صيانة الدراعات -->
+    <div id="controllers-workspace">
+        <aside class="sidebar">
+            <button class="sidebar-btn active" onclick="switchSideTab('new-invoice', this)">📝 فاتورة جديدة</button>
+            <button class="sidebar-btn" onclick="switchSideTab('spare-parts', this)">⚙️ قطع غيار</button>
+            <button class="sidebar-btn" onclick="switchSideTab('edit-invoice', this)">✏️ تعديل / سجل الفواتير</button>
+        </aside>
+
+        <div class="workspace-content">
+            <!-- تبويب 1: فاتورة جديدة -->
+            <div id="tab-new-invoice">
+                <div class="card-box">
+                    <h2 class="section-title">فاتورة صيانة دراعات جديدة</h2>
+                    <p class="section-sub">FANTASY STORE — مركز صيانة أذرع التحكم</p>
+
+                    <div class="type-toggle">
+                        <button type="button" class="type-btn active" id="btn-retail" onclick="setInvoiceType('قطاعي')">قطاعي</button>
+                        <button type="button" class="type-btn" id="btn-commercial" onclick="setInvoiceType('تجاري')">تجاري</button>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">كود الفاتورة</label>
+                            <input type="text" class="form-input readonly-input" id="inv-code" value="INV-10188" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">التاريخ</label>
+                            <input type="date" class="form-input" id="inv-date">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">اسم العميل *</label>
+                            <input type="text" class="form-input" id="cust-name" placeholder="اكتب اسم العميل">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">رقم الهاتف (للإرسال على واتساب) *</label>
+                            <input type="tel" class="form-input" id="cust-phone" placeholder="01xxxxxxxxx">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">العنوان (اختياري)</label>
+                            <input type="text" class="form-input" id="cust-address" placeholder="عنوان العميل">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">جهة الفاتورة</label>
+                            <select class="form-select" id="inv-entity">
+                                <option value="Fantasy" selected>Fantasy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- قسم إضافة الدراع -->
+                    <div class="add-controller-box">
+                        <h3 style="color: var(--primary); margin-bottom: 14px; font-size: 17px;">🎮 إضافة دراع وقطع الغيار للفاتورة</h3>
+                        <div class="add-controller-grid">
+                            <div>
+                                <label class="form-label">كود الدراع</label>
+                                <input type="text" class="form-input" id="ctrl-code" placeholder="مثال: C-101">
+                            </div>
+                            <div>
+                                <label class="form-label">نوع الدراع</label>
+                                <select class="form-select" id="ctrl-type" onchange="updatePartsDropdown()">
+                                    <option value="PS4">PS4</option>
+                                    <option value="PS5">PS5</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">اسم القطعة (من قطع الغيار)</label>
+                                <select class="form-select" id="ctrl-part" onchange="autoFillPartPrice()">
+                                    <option value="">-- اختر القطعة --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">السعر (ج.م)</label>
+                                <input type="number" class="form-input" id="ctrl-price" placeholder="0">
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-primary" style="height:46px;" onclick="addControllerToInvoice()">+ إضافة دراع</button>
+                            </div>
+                        </div>
+
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th>كود الدراع</th>
+                                    <th>نوع الدراع</th>
+                                    <th>اسم القطعة</th>
+                                    <th>السعر</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="current-items-tbody">
+                                <tr><td colspan="5" style="color:var(--muted);">لم يتم إضافة دراعات بعد</td></tr>
+                            </tbody>
+                        </table>
+
+                        <div class="total-bar">
+                            <span style="font-weight: 800; font-size: 16px;">إجمالي الفاتورة:</span>
+                            <span class="total-amount"><span id="invoice-total">0</span> ج.م</span>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الحفظ والفاتورة والواتساب -->
+                    <div class="actions-footer">
+                        <button type="button" class="btn btn-primary" onclick="saveAndShowInvoice()">📄 حفظ وإضافة فاتورة</button>
+                        <button type="button" class="btn btn-whatsapp" onclick="sendToWhatsApp()">📲 إرسال للعميل (واتساب)</button>
+                        <button type="button" class="btn btn-outline" onclick="startNewInvoice()">🔄 فاتورة جديدة</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 2: قطع غيار -->
+            <div id="tab-spare-parts" style="display:none;">
+                <div class="parts-grid">
+                    <!-- جدول PS4 -->
+                    <div class="card-box">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">🎮 قطع غيار PS4</h3>
+                        <div class="part-form-row">
+                            <div>
+                                <label class="form-label">اسم المنتج</label>
+                                <input type="text" class="form-input" id="ps4-part-name" placeholder="مثال: أنالوج أصلي">
+                            </div>
+                            <div>
+                                <label class="form-label">الكمية</label>
+                                <input type="number" class="form-input" id="ps4-part-qty" value="1" min="1">
+                            </div>
+                            <div>
+                                <label class="form-label">النوع</label>
+                                <select class="form-select" id="ps4-part-type">
+                                    <option value="قطاعي">قطاعي</option>
+                                    <option value="تجاري">تجاري</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">السعر</label>
+                                <input type="number" class="form-input" id="ps4-part-price" placeholder="0">
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-primary" style="height:46px;" onclick="addSparePart('PS4')">+ إضافة</button>
+                            </div>
+                        </div>
+                        <table class="items-table">
+                            <thead><tr><th>المنتج</th><th>الكمية</th><th>النوع</th><th>السعر</th><th>حذف</th></tr></thead>
+                            <tbody id="ps4-parts-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- جدول PS5 -->
+                    <div class="card-box">
+                        <h3 style="color: var(--primary); margin-bottom: 15px;">🎮 قطع غيار PS5</h3>
+                        <div class="part-form-row">
+                            <div>
+                                <label class="form-label">اسم المنتج</label>
+                                <input type="text" class="form-input" id="ps5-part-name" placeholder="مثال: فلاتة R2">
+                            </div>
+                            <div>
+                                <label class="form-label">الكمية</label>
+                                <input type="number" class="form-input" id="ps5-part-qty" value="1" min="1">
+                            </div>
+                            <div>
+                                <label class="form-label">النوع</label>
+                                <select class="form-select" id="ps5-part-type">
+                                    <option value="قطاعي">قطاعي</option>
+                                    <option value="تجاري">تجاري</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">السعر</label>
+                                <input type="number" class="form-input" id="ps5-part-price" placeholder="0">
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-primary" style="height:46px;" onclick="addSparePart('PS5')">+ إضافة</button>
+                            </div>
+                        </div>
+                        <table class="items-table">
+                            <thead><tr><th>المنتج</th><th>الكمية</th><th>النوع</th><th>السعر</th><th>حذف</th></tr></thead>
+                            <tbody id="ps5-parts-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب 3: تعديل وسجل الفواتير -->
+            <div id="tab-edit-invoice" style="display:none;">
+                <div class="card-box">
+                    <h2 class="section-title">سجل وتعديل الفواتير</h2>
+                    <p class="section-sub">ابحث باسم العميل أو كود الفاتورة أو التاريخ</p>
+                    <div class="form-grid" style="margin-bottom: 15px;">
+                        <input type="text" class="form-input" id="search-input" placeholder="🔍 بحث برقم الفاتورة أو اسم العميل..." onkeyup="renderSavedInvoices()">
+                        <input type="date" class="form-input" id="search-date" onchange="renderSavedInvoices()">
+                    </div>
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>كود الفاتورة</th>
+                                <th>التاريخ</th>
+                                <th>العميل</th>
+                                <th>الهاتف</th>
+                                <th>الإجمالي</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="saved-invoices-tbody">
+                            <tr><td colspan="6" style="color:var(--muted);">لا توجد فواتير محفوظة بعد</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة معاينة وطباعة الفاتورة -->
+<div class="modal-overlay" id="receipt-modal">
+    <div class="receipt-modal" id="receipt-printable">
+        <div class="receipt-header">
+            <h2>FANTASY STORE</h2>
+            <p style="font-size: 13px; color: var(--muted); font-weight: 700;">مركز صيانة بلايستيشن وأذرع التحكم</p>
+        </div>
+        <div class="receipt-row"><span>رقم الفاتورة:</span><strong id="rec-code"></strong></div>
+        <div class="receipt-row"><span>التاريخ:</span><strong id="rec-date"></strong></div>
+        <div class="receipt-row"><span>العميل:</span><strong id="rec-name"></strong></div>
+        <div class="receipt-row"><span>الهاتف:</span><strong id="rec-phone"></strong></div>
+        <div class="receipt-row"><span>النوع / الجهة:</span><strong id="rec-type"></strong></div>
+
+        <div class="receipt-items" id="rec-items-list"></div>
+
+        <div class="receipt-row" style="font-size: 18px; color: var(--accent);">
+            <strong>الإجمالي الكلي:</strong>
+            <strong id="rec-total"></strong>
+        </div>
+
+        <div class="receipt-footer">
+            <p style="font-weight: 700; color: var(--primary); margin-bottom: 4px;">⚠️ ضمان الدراعات أسبوع فقط من تاريخ الاستلام</p>
+            <p>شكراً لتعاملكم مع FANTASY STORE</p>
+        </div>
+
+        <div class="actions-footer no-print" style="margin-top: 20px;">
+            <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ طباعة</button>
+            <button type="button" class="btn btn-whatsapp" onclick="sendToWhatsApp()">📲 إرسال واتساب</button>
+            <button type="button" class="btn btn-outline" onclick="closeReceiptModal()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// التهيئة الأساسية والبيانات المحفوظة في المتصفح
+document.getElementById('inv-date').valueAsDate = new Date();
+var currentType = 'قطاعي';
+var invoiceCounter = parseInt(localStorage.getItem('fantasy_inv_counter') || '10188');
+document.getElementById('inv-code').value = 'INV-' + invoiceCounter;
+
+var currentItems = [];
+var savedInvoices = JSON.parse(localStorage.getItem('fantasy_invoices') || '[]');
+var spareParts = JSON.parse(localStorage.getItem('fantasy_parts') || '{"PS4":[{"name":"تغيير أنالوج","qty":10,"type":"قطاعي","price":150},{"name":"تغيير كاوتش أزرار","qty":15,"type":"قطاعي","price":80}],"PS5":[{"name":"تغيير أنالوج PS5","qty":8,"type":"قطاعي","price":250},{"name":"إصلاح سوكت شحن","qty":5,"type":"قطاعي","price":200}]}');
+
+function saveStorage() {
+    localStorage.setItem('fantasy_invoices', JSON.stringify(savedInvoices));
+    localStorage.setItem('fantasy_parts', JSON.stringify(spareParts));
+    localStorage.setItem('fantasy_inv_counter', invoiceCounter.toString());
+}
+
+function togglePass() {
+    var inp = document.getElementById('password-input');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function doLogin() {
+    var user = document.getElementById('username-select').value;
+    var pass = document.getElementById('password-input').value.trim();
+    if (user === 'عمر' && (pass === '0000' || pass === '٠٠٠٠')) {
+        document.getElementById('error-message').style.display = 'none';
+        document.getElementById('login-wrapper').style.display = 'none';
+        document.getElementById('app-wrapper').style.display = 'flex';
+        updatePartsDropdown();
+    } else {
+        document.getElementById('error-message').style.display = 'block';
+    }
+}
+
+function goHome() {
+    document.getElementById('controllers-workspace').style.display = 'none';
+    document.getElementById('departments-screen').style.display = 'block';
+    document.getElementById('breadcrumb').textContent = 'الرئيسية';
+}
+
+function openControllers() {
+    document.getElementById('departments-screen').style.display = 'none';
+    document.getElementById('controllers-workspace').style.display = 'flex';
+    document.getElementById('breadcrumb').textContent = 'الرئيسية / صيانة دراعات';
+    updatePartsDropdown();
+}
+
+function switchSideTab(tabName, btn) {
+    document.querySelectorAll('.sidebar-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('tab-new-invoice').style.display = 'none';
+    document.getElementById('tab-spare-parts').style.display = 'none';
+    document.getElementById('tab-edit-invoice').style.display = 'none';
+
+    if (tabName === 'new-invoice') {
+        document.getElementById('tab-new-invoice').style.display = 'block';
+        updatePartsDropdown();
+    } else if (tabName === 'spare-parts') {
+        document.getElementById('tab-spare-parts').style.display = 'block';
+        renderSpareParts();
+    } else if (tabName === 'edit-invoice') {
+        document.getElementById('tab-edit-invoice').style.display = 'block';
+        renderSavedInvoices();
+    }
+}
+
+function setInvoiceType(type) {
+    currentType = type;
+    document.getElementById('btn-retail').classList.toggle('active', type === 'قطاعي');
+    document.getElementById('btn-commercial').classList.toggle('active', type === 'تجاري');
+    updatePartsDropdown();
+}
+
+// إدارة قطع الغيار
+function addSparePart(consoleType) {
+    var prefix = consoleType.toLowerCase();
+    var name = document.getElementById(prefix + '-part-name').value.trim();
+    var qty = parseInt(document.getElementById(prefix + '-part-qty').value) || 1;
+    var type = document.getElementById(prefix + '-part-type').value;
+    var price = parseFloat(document.getElementById(prefix + '-part-price').value) || 0;
+
+    if (!name) return alert('اكتب اسم المنتج أولاً!');
+    spareParts[consoleType].push({ name: name, qty: qty, type: type, price: price });
+    saveStorage();
+
+    document.getElementById(prefix + '-part-name').value = '';
+    document.getElementById(prefix + '-part-qty').value = '1';
+    document.getElementById(prefix + '-part-price').value = '';
+    renderSpareParts();
+}
+
+function deleteSparePart(consoleType, index) {
+    spareParts[consoleType].splice(index, 1);
+    saveStorage();
+    renderSpareParts();
+}
+
+function renderSpareParts() {
+    ['PS4', 'PS5'].forEach(function(cType) {
+        var tbody = document.getElementById(cType.toLowerCase() + '-parts-tbody');
+        var list = spareParts[cType];
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">لا توجد قطع مضافة</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map(function(p, idx) {
+            return '<tr><td>' + p.name + '</td><td>' + p.qty + '</td><td>' + p.type + '</td><td>' + p.price + ' ج.م</td>' +
+                   '<td><button class="btn btn-danger" onclick="deleteSparePart('' + cType + '',' + idx + ')">حذف</button></td></tr>';
+        }).join('');
+    });
+}
+
+function updatePartsDropdown() {
+    var cType = document.getElementById('ctrl-type').value;
+    var select = document.getElementById('ctrl-part');
+    var list = spareParts[cType] || [];
+    select.innerHTML = '<option value="">-- اختر القطعة (' + cType + ') --</option>';
+    list.forEach(function(p, idx) {
+        select.innerHTML += '<option value="' + idx + '">' + p.name + ' (' + p.type + ' - ' + p.price + ' ج.م)</option>';
+    });
+    document.getElementById('ctrl-price').value = '';
+}
+
+function autoFillPartPrice() {
+    var cType = document.getElementById('ctrl-type').value;
+    var idx = document.getElementById('ctrl-part').value;
+    if (idx !== '' && spareParts[cType][idx]) {
+        document.getElementById('ctrl-price').value = spareParts[cType][idx].price;
+    }
+}
+
+// إضافة الدراع للفاتورة
+function addControllerToInvoice() {
+    var code = document.getElementById('ctrl-code').value.trim() || ('D-' + (currentItems.length + 1));
+    var cType = document.getElementById('ctrl-type').value;
+    var partIdx = document.getElementById('ctrl-part').value;
+    var price = parseFloat(document.getElementById('ctrl-price').value) || 0;
+
+    if (partIdx === '') return alert('من فضلك اختر اسم القطعة أولاً!');
+    var partObj = spareParts[cType][partIdx];
+
+    currentItems.push({
+        code: code,
+        type: cType,
+        partName: partObj.name,
+        price: price
+    });
+
+    if (partObj.qty > 0) partObj.qty--;
+    saveStorage();
+
+    document.getElementById('ctrl-code').value = '';
+    document.getElementById('ctrl-part').value = '';
+    document.getElementById('ctrl-price').value = '';
+    renderCurrentItems();
+}
+
+function removeCurrentItem(idx) {
+    currentItems.splice(idx, 1);
+    renderCurrentItems();
+}
+
+function renderCurrentItems() {
+    var tbody = document.getElementById('current-items-tbody');
+    if (currentItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">لم يتم إضافة دراعات بعد</td></tr>';
+        document.getElementById('invoice-total').textContent = '0';
+        return;
+    }
+    var total = 0;
+    tbody.innerHTML = currentItems.map(function(item, idx) {
+        total += item.price;
+        return '<tr><td><strong>' + item.code + '</strong></td><td>' + item.type + '</td><td>' + item.partName + '</td><td>' + item.price + ' ج.م</td>' +
+               '<td><button class="btn btn-danger" onclick="removeCurrentItem(' + idx + ')">✕</button></td></tr>';
+    }).join('');
+    document.getElementById('invoice-total').textContent = total;
+}
+
+// حفظ ومعاينة الفاتورة
+function saveAndShowInvoice() {
+    var custName = document.getElementById('cust-name').value.trim();
+    if (!custName) return alert('من فضلك اكتب اسم العميل أولاً!');
+    if (currentItems.length === 0) return alert('أضف دراع واحد على الأقل للفاتورة!');
+
+    var invCode = document.getElementById('inv-code').value;
+    var invDate = document.getElementById('inv-date').value;
+    var custPhone = document.getElementById('cust-phone').value.trim();
+    var custAddress = document.getElementById('cust-address').value.trim();
+    var entity = document.getElementById('inv-entity').value;
+    var total = currentItems.reduce(function(sum, i) { return sum + i.price; }, 0);
+
+    var invoiceData = {
+        code: invCode,
+        date: invDate,
+        name: custName,
+        phone: custPhone,
+        address: custAddress,
+        type: currentType,
+        entity: entity,
+        items: JSON.parse(JSON.stringify(currentItems)),
+        total: total
+    };
+
+    var existingIdx = savedInvoices.findIndex(function(inv) { return inv.code === invCode; });
+    if (existingIdx > -1) {
+        savedInvoices[existingIdx] = invoiceData;
+    } else {
+        savedInvoices.unshift(invoiceData);
+    }
+    saveStorage();
+    openReceiptModal(invoiceData);
+}
+
+function openReceiptModal(inv) {
+    document.getElementById('rec-code').textContent = inv.code;
+    document.getElementById('rec-date').textContent = inv.date;
+    document.getElementById('rec-name').textContent = inv.name;
+    document.getElementById('rec-phone').textContent = inv.phone || 'غير مسجل';
+    document.getElementById('rec-type').textContent = inv.type + ' (' + inv.entity + ')';
+    document.getElementById('rec-total').textContent = inv.total + ' ج.م';
+
+    var itemsHtml = inv.items.map(function(item) {
+        return '<div class="receipt-item">' +
+               '<div style="display:flex; justify-content:space-between;"><strong>كود: ' + item.code + ' (' + item.type + ')</strong><strong>' + item.price + ' ج.م</strong></div>' +
+               '<div style="color:var(--muted);">القطعة / العطل: ' + item.partName + '</div>' +
+               '</div>';
+    }).join('');
+    document.getElementById('rec-items-list').innerHTML = itemsHtml;
+    document.getElementById('receipt-modal').style.display = 'flex';
+}
+
+function closeReceiptModal() {
+    document.getElementById('receipt-modal').style.display = 'none';
+}
+
+// إرسال رسالة واتساب للعميل
+function sendToWhatsApp(customInv) {
+    var name = customInv ? customInv.name : document.getElementById('cust-name').value.trim();
+    var phone = customInv ? customInv.phone : document.getElementById('cust-phone').value.trim();
+    var date = customInv ? customInv.date : document.getElementById('inv-date').value;
+    var total = customInv ? customInv.total : document.getElementById('invoice-total').textContent;
+
+    if (!name) return alert('اكتب اسم العميل أولاً!');
+    if (!phone) return alert('من فضلك أدخل رقم هاتف العميل للإرسال على واتساب!');
+
+    // تنظيف الرقم وإضافة كود مصر 20
+    var cleanPhone = phone.replace(/\D/g, '');
+    if (cleanPhone.startsWith('0')) {
+        cleanPhone = '20' + cleanPhone.substring(1);
+    } else if (!cleanPhone.startsWith('20')) {
+        cleanPhone = '20' + cleanPhone;
+    }
+
+    var message = "السلام عليكم ورحمة الله وبركاته
+" +
+                  "أ/ " + name + " تم الانتهاء من صيانة الدراعات
+" +
+                  "التاريخ: " + date + "
+" +
+                  "إجمالي الفاتورة: " + total + " ج.م
+" +
+                  "وضمان الدراعات أسبوع فقط";
+
+    var url = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent(message);
+    window.open(url, '_blank');
+}
+
+function startNewInvoice() {
+    invoiceCounter++;
+    saveStorage();
+    document.getElementById('inv-code').value = 'INV-' + invoiceCounter;
+    document.getElementById('inv-date').valueAsDate = new Date();
+    document.getElementById('cust-name').value = '';
+    document.getElementById('cust-phone').value = '';
+    document.getElementById('cust-address').value = '';
+    currentItems = [];
+    renderCurrentItems();
+}
+
+// سجل وتعديل الفواتير
+function renderSavedInvoices() {
+    var q = document.getElementById('search-input').value.trim().toLowerCase();
+    var d = document.getElementById('search-date').value;
+    var tbody = document.getElementById('saved-invoices-tbody');
+
+    var filtered = savedInvoices.filter(function(inv) {
+        var matchText = !q || inv.name.toLowerCase().includes(q) || inv.code.toLowerCase().includes(q);
+        var matchDate = !d || inv.date === d;
+        return matchText && matchDate;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">لا توجد فواتير مطابقة</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(function(inv) {
+        return '<tr>' +
+               '<td><strong>' + inv.code + '</strong></td>' +
+               '<td>' + inv.date + '</td>' +
+               '<td>' + inv.name + '</td>' +
+               '<td>' + (inv.phone || '-') + '</td>' +
+               '<td><strong>' + inv.total + ' ج.م</strong></td>' +
+               '<td style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">' +
+               '<button class="btn btn-edit" onclick="loadInvoiceForEdit('' + inv.code + '')">تعديل</button>' +
+               '<button class="btn btn-whatsapp" style="padding:6px 10px; font-size:12px;" onclick="sendSavedWhatsApp('' + inv.code + '')">واتساب</button>' +
+               '<button class="btn btn-danger" onclick="deleteSavedInvoice('' + inv.code + '')">حذف</button>' +
+               '</td></tr>';
+    }).join('');
+}
+
+function loadInvoiceForEdit(code) {
+    var inv = savedInvoices.find(function(i) { return i.code === code; });
+    if (!inv) return;
+
+    document.getElementById('inv-code').value = inv.code;
+    document.getElementById('inv-date').value = inv.date;
+    document.getElementById('cust-name').value = inv.name;
+    document.getElementById('cust-phone').value = inv.phone;
+    document.getElementById('cust-address').value = inv.address;
+    setInvoiceType(inv.type);
+    currentItems = JSON.parse(JSON.stringify(inv.items));
+    renderCurrentItems();
+
+    var firstBtn = document.querySelectorAll('.sidebar-btn')[0];
+    switchSideTab('new-invoice', firstBtn);
+}
+
+function sendSavedWhatsApp(code) {
+    var inv = savedInvoices.find(function(i) { return i.code === code; });
+    if (inv) sendToWhatsApp(inv);
+}
+
+function deleteSavedInvoice(code) {
+    if (!confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) return;
+    savedInvoices = savedInvoices.filter(function(i) { return i.code !== code; });
+    saveStorage();
+    renderSavedInvoices();
+}
+
+function logout() {
+    document.getElementById('app-wrapper').style.display = 'none';
+    document.getElementById('login-wrapper').style.display = 'flex';
+    document.getElementById('password-input').value = '';
+}
+</script>
+</body>
+</html>
